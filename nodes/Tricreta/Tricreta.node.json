@@ -1,0 +1,8 @@
+{
+  "node": "n8n-nodes-tricreta.tricreta",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content", "Utility"],
+  "subcategories": { "Utility": ["Files"] },
+  "alias": ["image", "pdf", "video", "template", "render", "poster", "rest"]
+}

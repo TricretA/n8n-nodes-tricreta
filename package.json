@@ -1,0 +1,67 @@
+{
+  "name": "n8n-nodes-tricreta",
+  "version": "0.1.1",
+  "description": "n8n community nodes for Tricreta: create images, PDFs and videos from templates, and trigger workflows when renders finish.",
+  "keywords": [
+    "n8n-community-node-package",
+    "tricreta",
+    "image generation",
+    "pdf generation",
+    "video generation",
+    "creative automation"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/TricretA/n8n-nodes-tricreta#readme",
+  "author": {
+    "name": "Tricreta",
+    "email": "help@tricreta.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TricretA/n8n-nodes-tricreta.git"
+  },
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.15"
+  },
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test",
+    "lint": "eslint . package.json",
+    "lint:fix": "eslint . package.json --fix"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/TricretaApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Tricreta/Tricreta.node.js",
+      "dist/nodes/TricretaTrigger/TricretaTrigger.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/eslint-plugin-community-nodes": "^1.6.2",
+    "@n8n/node-cli": "^1.6.4",
+    "@types/node": "^24.19.2",
+    "eslint": "9.29.0",
+    "eslint-plugin-n8n-nodes-base": "^1.16.7",
+    "n8n-workflow": "^2.16.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^3.2.7"
+  },
+  "bugs": {
+    "url": "https://github.com/TricretA/n8n-nodes-tricreta/issues"
+  }
+}

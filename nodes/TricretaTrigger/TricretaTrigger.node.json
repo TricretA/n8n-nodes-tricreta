@@ -1,0 +1,7 @@
+{
+  "node": "n8n-nodes-tricreta.tricretaTrigger",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content", "Utility"],
+  "alias": ["webhook", "render finished", "image", "pdf", "video"]
+}
