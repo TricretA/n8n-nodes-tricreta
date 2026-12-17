@@ -1,5 +1,6 @@
 # Publishes n8n-nodes-tricreta to npm with provenance, as n8n requires for verified community nodes.
-# Runs only when a tag like v0.1.1 is pushed, or when started by hand from the Actions tab.
+# Runs by itself when package.json changes on main (a version bump), when a tag like v0.1.1 is pushed,
+# or when started by hand from the Actions tab. If that version is already on npm, it stops quietly.
 # One-time npm setup by the package owner: npmjs.com > n8n-nodes-tricreta > Settings > Trusted Publisher >
 # GitHub Actions, owner TricretA, repository n8n-nodes-tricreta, workflow publish.yml, permission "npm stage publish".
 # No npm token is stored here. After a run, approve the staged version on npmjs.com (Staged Packages) with 2FA.
@@ -7,6 +8,8 @@ name: Publish
 
 on:
   push:
+    branches: [main]
+    paths: ['package.json']
     tags: ['v*']
   workflow_dispatch:
 
@@ -45,18 +48,24 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match package.json ($want)"; exit 1
           fi
 
-      - name: Stop if this version is already on npm
+      - name: Skip if this version is already on npm
+        id: version
         run: |
           v=$(node -p "require('./package.json').version")
           if npm view "n8n-nodes-tricreta@$v" version >/dev/null 2>&1; then
-            echo "n8n-nodes-tricreta@$v is already published. Bump the version first."; exit 1
+            echo "n8n-nodes-tricreta@$v is already published, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run lint
+      - if: steps.version.outputs.skip != 'true'
+        run: npm test
+      - if: steps.version.outputs.skip != 'true'
+        run: npm run build
 
       # The npm trusted publisher allows only staged publishing: this puts 0.x.y in npm's
       # Staged Packages, and the owner approves it there with 2FA before it goes live.
       - name: Stage the release with provenance
+        if: steps.version.outputs.skip != 'true'
         run: npm stage publish --provenance
