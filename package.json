@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-tricreta",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community nodes for Tricreta: create images, PDFs and videos from templates, and trigger workflows when renders finish.",
   "keywords": [
     "n8n-community-node-package",

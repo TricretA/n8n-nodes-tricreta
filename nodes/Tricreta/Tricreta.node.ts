@@ -77,9 +77,23 @@ export function fieldErrors(error: unknown): string {
   return '';
 }
 
-function templateIdOf(ctx: Ctx, i = 0): string {
-  const v = ctx.getNodeParameter('templateId', i, '', { extractValue: true }) as unknown;
-  return typeof v === 'string' ? v.trim() : '';
+/** The template ID from the resource locator, as a plain string. */
+function locatorValue(v: unknown): string {
+  if (typeof v === 'string') return v.trim();
+  if (v && typeof v === 'object' && typeof (v as { value?: unknown }).value === 'string') {
+    return ((v as { value: string }).value).trim();
+  }
+  return '';
+}
+
+function templateIdOf(ctx: IExecuteFunctions, i = 0): string {
+  return locatorValue(ctx.getNodeParameter('templateId', i, '', { extractValue: true }));
+}
+
+/** Load-options calls have no item index: getNodeParameter(name, fallback, options). */
+function templateIdForLoadOptions(ctx: ILoadOptionsFunctions): string {
+  const current = ctx.getCurrentNodeParameter?.('templateId', { extractValue: true });
+  return locatorValue(current) || locatorValue(ctx.getNodeParameter('templateId', '', { extractValue: true }));
 }
 
 const show = (resource: string[], operation: string[], extra: Record<string, unknown[]> = {}) => ({
@@ -596,7 +610,7 @@ export class Tricreta implements INodeType {
     },
     resourceMapping: {
       async getTemplateFields(this: ILoadOptionsFunctions): Promise<ResourceMapperFields> {
-        const id = templateIdOf(this);
+        const id = templateIdForLoadOptions(this);
         if (!id) return { fields: [], emptyFieldsNotice: 'Choose a template first' };
         const t = await api<V1Template>(this, 'GET', `/templates/${encodeURIComponent(id)}`);
         const fields = templateFieldsToMapper(t.fields ?? []);

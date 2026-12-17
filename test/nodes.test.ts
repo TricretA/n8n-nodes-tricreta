@@ -90,9 +90,13 @@ describe('Tricreta /api/v1 action node', () => {
       if (o.url.endsWith('/templates/tpl1abc')) return TEMPLATE;
       return { data: [TEMPLATE], has_more: true, next_cursor: 'cur2' };
     });
+    // Real n8n load-options signature: getNodeParameter(name, fallback, options), no item index.
+    // Without { extractValue: true } as the third argument, a resource locator comes back as an object.
+    const locator = { __rl: true, mode: 'id', value: 'tpl1abc' };
     const ctx = {
       getCredentials: async () => CRED,
-      getNodeParameter: () => 'tpl1abc',
+      getNodeParameter: (_name: string, _fallback?: unknown, options?: { extractValue?: boolean }) =>
+        options && typeof options === 'object' && options.extractValue ? 'tpl1abc' : locator,
       helpers: { httpRequestWithAuthentication: api.fn },
     } as unknown as ILoadOptionsFunctions;
     const fields = await node.methods.resourceMapping.getTemplateFields.call(ctx);
